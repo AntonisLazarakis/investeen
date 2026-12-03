@@ -9,7 +9,7 @@ export const SYMBOLS = [
   'SPY','QQQ','IWV',
   'XLF','XLE','XLC','XLI','XLK','XLRE','XLV','XLP',
   'BND','TLT','LQD',
-  'AAPL','MSFT','AMZN','GOOG','NVDA','TSLA','F','GM','PFE','JNJ','DIS','NKE','UAA','CMG','SBUX','HD','CVX','KHC',
+  'AAPL','MSFT','AMZN','GOOG','NVDA','ANT','TSLA','F','GM','PFE','JNJ','DIS','NKE','UAA','CMG','SBUX','HD','CVX','KHC',
   'META','NFLX','AMD','INTC','ADBE','CRM','ORCL','AVGO','PLTR','UBER','ABNB','SPOT','PYPL','V','MA','JPM',
   'BAC','GS','BRK.B','WMT','COST','TGT','MCD','KO','PEP','PG','LLY','UNH','XOM','BA','RBLX','LULU'
 ];

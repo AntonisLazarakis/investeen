@@ -8,7 +8,7 @@
 // The market for each quarter is only generated after that quarter's trades are locked in,
 // so nobody can see the future before trading, and scores can't be edited in the browser.
 import { getStore } from '@netlify/blobs';
-import { START, NQ, LIST, LIST2, A, ALL, simQuarter, applyTrades, dividends, worthOf, extraAsset, extraHistory } from '../lib/market.mjs';
+import { START, NQ, LIST, LIST2, LIST3, A, A2, A3, ALL, simQuarter, applyTrades, dividends, worthOf, extraAsset, extraHistory } from '../lib/market.mjs';
 import { assetInfo, quote, pub, SYM_RE } from '../lib/assets.mjs';
 const MAX_EXTRA = 30;
 const exObjs = (g) => { const o = {}; Object.keys(g.ex || {}).forEach((k) => { o[k] = extraAsset(g.ex[k]); }); return o; };
@@ -21,12 +21,12 @@ const nyDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_Yo
 
 async function startPrices(req) {
   const p0 = {};
-  LIST.concat(LIST2).forEach((o) => { p0[o.sym] = o.p0; });
+  LIST.concat(LIST2, LIST3).forEach((o) => { p0[o.sym] = o.p0; });
   try {
     const r = await fetch(new URL('/api/quotes', req.url), { signal: AbortSignal.timeout(4000) });
     if (r.ok) {
       const j = await r.json();
-      LIST.concat(LIST2).forEach((o) => { const q = j.quotes && j.quotes[o.sym]; if (q && q.c > 0) p0[o.sym] = q.c; });
+      LIST.concat(LIST2, LIST3).forEach((o) => { const q = j.quotes && j.quotes[o.sym]; if (q && q.c > 0) p0[o.sym] = q.c; });
     }
   } catch (e) { /* use fallback prices */ }
   return p0;
@@ -57,7 +57,7 @@ export default async (req) => {
     }
     const seed = c ? c.seed : crypto.getRandomValues(new Uint32Array(1))[0];
     const p0 = c ? c.p0 : await startPrices(req);
-    const v = c ? (c.v || 1) : 2;
+    const v = c ? (c.v || 1) : 3;
     const g = { id, seed, v, created: Date.now(), d0: c ? c.d0 : nyDay(), q: 0, cash: START, hold: {}, p0, last: { ...p0 }, div: 0, done: false };
     if (c) { g.challenge = c.code; if (c.exP0) g.exP0 = c.exP0; }
     await games.setJSON(id, g);
@@ -72,7 +72,7 @@ export default async (req) => {
     const g = await games.get(body.id, { type: 'json' });
     if (!g) return json({ error: 'Game not found' }, 404);
     if (g.done) return json({ error: 'This game is finished.' }, 409);
-    if (A[s] || (g.v >= 2 && ALL[s])) return json({ core: true });
+    if (A[s] || (g.v >= 2 && A2[s]) || (g.v >= 3 && A3[s])) return json({ core: true });
     g.ex = g.ex || {};
     if (!g.ex[s] && Object.keys(g.ex).length >= MAX_EXTRA) return json({ error: 'You can add up to ' + MAX_EXTRA + ' extra investments in one game.' }, 400);
     let m = g.ex[s];
