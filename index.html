@@ -1121,11 +1121,12 @@ var RAW=[
  ['stock','XOM','ExxonMobil',187.25,'Energy',.025,'The largest US oil and gas company.'],
  ['stock','BA','Boeing',171.55,'Industrials',.0025,'Passenger jets, defense and space.'],
  ['stock','RBLX','Roblox',42.99,'Communication',0,'The online platform where players build and play games.'],
- ['stock','LULU','Lululemon',107.24,'Consumer',0,'Yoga pants and athletic clothing.']
+ ['stock','LULU','Lululemon',107.24,'Consumer',0,'Yoga pants and athletic clothing.'],
+ ['stock','ANT','Anthropic',118.22,'Technology',0,'The AI company behind Claude. It listed on the Nasdaq in November 2026.']
 ];
 var A={},LIST=[];
 var SECKEY={'Technology':'tech','Communication':'comm','Consumer':'cons','Cars':'auto','Energy':'energy','Health care':'health','Consumer staples':'staples','Financials':'fin','Industrials':'ind','Real estate':'re'};
-var SIG={SPY:.17,QQQ:.22,IWV:.18,XLF:.20,XLE:.27,XLC:.22,XLI:.19,XLK:.25,XLRE:.21,XLV:.15,XLP:.13,BND:.06,TLT:.15,LQD:.09,AAPL:.29,MSFT:.27,AMZN:.32,GOOG:.29,NVDA:.48,TSLA:.58,F:.35,GM:.35,PFE:.25,JNJ:.17,DIS:.30,NKE:.34,UAA:.48,CMG:.32,SBUX:.30,HD:.24,CVX:.26,KHC:.22,META:.38,NFLX:.38,AMD:.52,INTC:.48,ADBE:.34,CRM:.34,ORCL:.38,AVGO:.42,PLTR:.62,UBER:.40,ABNB:.40,SPOT:.45,PYPL:.38,V:.20,MA:.21,JPM:.24,BAC:.28,GS:.28,'BRK.B':.17,WMT:.20,COST:.21,TGT:.32,MCD:.18,KO:.15,PEP:.17,PG:.16,LLY:.32,UNH:.30,XOM:.25,BA:.38,RBLX:.60,LULU:.42};
+var SIG={SPY:.17,QQQ:.22,IWV:.18,XLF:.20,XLE:.27,XLC:.22,XLI:.19,XLK:.25,XLRE:.21,XLV:.15,XLP:.13,BND:.06,TLT:.15,LQD:.09,AAPL:.29,MSFT:.27,AMZN:.32,GOOG:.29,NVDA:.48,TSLA:.58,F:.35,GM:.35,PFE:.25,JNJ:.17,DIS:.30,NKE:.34,UAA:.48,CMG:.32,SBUX:.30,HD:.24,CVX:.26,KHC:.22,META:.38,NFLX:.38,AMD:.52,INTC:.48,ADBE:.34,CRM:.34,ORCL:.38,AVGO:.42,PLTR:.62,UBER:.40,ABNB:.40,SPOT:.45,PYPL:.38,V:.20,MA:.21,JPM:.24,BAC:.28,GS:.28,'BRK.B':.17,WMT:.20,COST:.21,TGT:.32,MCD:.18,KO:.15,PEP:.17,PG:.16,LLY:.32,UNH:.30,XOM:.25,BA:.38,RBLX:.60,LULU:.42,ANT:.60};
 RAW.forEach(function(r){var o={cls:r[0],sym:r[1],name:r[2],p0:r[3],sec:r[4],yld:r[5],about:r[6]};o.sk=SECKEY[o.sec]||'';o.sig=SIG[o.sym];
   if(o.cls==='index'){o.a=o.sym==='QQQ'?.88:.98;o.b=o.sym==='QQQ'?.4:0;}else if(o.cls==='sector'){o.a=.72;o.b=.55;}else if(o.cls==='bond'){o.a=.1;o.b=.85;}else{o.a=.55;o.b=.35;}
   o.c=Math.sqrt(Math.max(0,1-o.a*o.a-o.b*o.b));o.mu=o.cls==='bond'?.045:.085;A[o.sym]=o;LIST.push(o);});
@@ -2028,7 +2029,7 @@ function renderMarketSection(box,q){
     var g1=el('div','cards');ex.forEach(function(o){marketCard(o.sym,o.name,o.cls==='stock'?'s':'e',g1);});s1.appendChild(g1);box.insertBefore(s1,box.firstChild);}
   if(!box.querySelector('.acard'))box.appendChild(el('p','empty','Nothing in the simulator matches \u201c'+$('q').value+'\u201d. Want to look up any US stock? Use the Market section on the Home page.'));}
 /* ================= MARKET SECTION + STOCK PAGES ================= */
-var POPULAR=['AAPL','NVDA','MSFT','AMZN','GOOG','META','TSLA','NFLX','AMD','COST','NKE','DIS','SBUX','MCD','KO','PEP','JPM','V','MA','WMT','SPOT','RBLX','PLTR','UBER','ABNB','LLY','BA','INTC','ADBE','CRM','ORCL','AVGO','PYPL','BAC','GS','BRK.B','TGT','PG','UNH','XOM','CVX','HD','JNJ','PFE','F','GM','CMG','LULU','UAA','KHC'];
+var POPULAR=['AAPL','NVDA','ANT','MSFT','AMZN','GOOG','META','TSLA','NFLX','AMD','COST','NKE','DIS','SBUX','MCD','KO','PEP','JPM','V','MA','WMT','SPOT','RBLX','PLTR','UBER','ABNB','LLY','BA','INTC','ADBE','CRM','ORCL','AVGO','PYPL','BAC','GS','BRK.B','TGT','PG','UNH','XOM','CVX','HD','JNJ','PFE','F','GM','CMG','LULU','UAA','KHC'];
 var MK={tab:'pop',all:false};
 function fmtBig(x){if(x==null||!isFinite(x))return '—';var a=Math.abs(x);return a>=1e12?'$'+(x/1e12).toFixed(2)+' trillion':a>=1e9?'$'+(x/1e9).toFixed(1)+' billion':a>=1e6?'$'+(x/1e6).toFixed(0)+' million':usd0.format(x);}
 function fmtCount(x){if(x==null||!isFinite(x))return '—';return x>=1e9?(x/1e9).toFixed(2)+' billion':x>=1e6?(x/1e6).toFixed(0)+' million':Math.round(x).toLocaleString('en-US');}
