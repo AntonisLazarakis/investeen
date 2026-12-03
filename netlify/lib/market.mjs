@@ -81,7 +81,15 @@ RAW.forEach(function(r){var o={cls:r[0],sym:r[1],name:r[2],p0:r[3],sec:r[4],yld:
   o.c=Math.sqrt(Math.max(0,1-o.a*o.a-o.b*o.b));o.mu=o.cls==='bond'?.045:.085;A[o.sym]=o;LIST.push(o);});
 RAW2.forEach(function(r){var o={cls:'stock',sym:r[1],name:r[2],p0:r[3],sec:r[4],yld:r[5],sig:r[7],about:r[6]};o.sk=SECKEY[o.sec]||'';o.a=.55;o.b=.35;
   o.c=Math.sqrt(Math.max(0,1-o.a*o.a-o.b*o.b));o.mu=.085;A2[o.sym]=o;LIST2.push(o);});
-export const ALL = Object.assign({}, A, A2);
+// Version 3 games (from December 2026) also include Anthropic, which listed on the Nasdaq on 19 Nov 2026.
+// Its own random stream, so version 1 and 2 games keep exactly the same market.
+var RAW3=[
+ ['stock','ANT','Anthropic',118.22,'Technology',0,'The AI company behind Claude. It listed on the Nasdaq in November 2026.',.60]
+];
+export const A3 = {}, LIST3 = [];
+RAW3.forEach(function(r){var o={cls:'stock',sym:r[1],name:r[2],p0:r[3],sec:r[4],yld:r[5],sig:r[7],about:r[6]};o.sk=SECKEY[o.sec]||'';o.a=.55;o.b=.35;
+  o.c=Math.sqrt(Math.max(0,1-o.a*o.a-o.b*o.b));o.mu=.085;A3[o.sym]=o;LIST3.push(o);});
+export const ALL = Object.assign({}, A, A2, A3);
 export function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 let rng = Math.random;
 function gauss(){var u=0,v=0;while(!u)u=rng();while(!v)v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
@@ -122,8 +130,8 @@ var CO_EV=[
   {t:'Regulators open an investigation into {n}',x:[-.06,-.02],why:'Fines or new rules could cost the company money.'},
   {t:'{n} announces a big share buyback',x:[.02,.04],why:'Buying back its own shares leaves fewer shares, so each one owns more of the company.'}
 ];
-function makeEvents2(){
-  var n=3+Math.floor(rng()*4),evs=[],used={},stocks=LIST.filter(function(o){return o.cls==='stock';}).concat(LIST2);
+function makeEvents2(v){
+  var n=3+Math.floor(rng()*4),evs=[],used={},stocks=LIST.filter(function(o){return o.cls==='stock';}).concat(LIST2,v>=3?LIST3:[]);
   for(var i=0;i<n;i++){var r0=rng(),kind=i<2?'co':(r0<.3?'mkt':r0<.55?'sec':'co'),tpl,ev;
     for(var tries=0;tries<10;tries++){
       if(kind==='mkt'){tpl=pick(MKT_EV);ev={kind:'Market',t:tpl.t,why:tpl.why,mkt:tpl.mkt,r:tpl.r,sec:tpl.sec,tags:['SPY'].concat(tpl.r?['TLT']:[])};}
@@ -164,7 +172,7 @@ var SEC_EV2=SEC_EV.concat([
   {t:'New rules for big tech companies are proposed',sec:{tech:-.025,comm:-.03},why:'Stricter rules could limit how these companies make money.'}
 ]);
 function makeEvents(v){
-  if(v>=2)return makeEvents2();
+  if(v>=2)return makeEvents2(v);
   var n=2+Math.floor(rng()*3),evs=[],used={},stocks=LIST.filter(function(o){return o.cls==='stock';});
   for(var i=0;i<n;i++){var kind=i===0?'co':(rng()<.4?'mkt':rng()<.6?'sec':'co'),tpl,ev;
     for(var tries=0;tries<10;tries++){
@@ -188,7 +196,7 @@ export function extraAsset(m){
   if(cls==='bond'){o.a=.1;o.b=.85;o.dur=/long|20\+|25\+/i.test(o.name)?15:/short|0-|1-3|t-bill/i.test(o.name)?2:6;o.sig=o.dur>10?.14:o.dur<3?.03:.06;}
   else if(cls==='fund'){o.a=.85;o.b=o.sk?.3:0;}else{o.a=.55;o.b=o.sk?.35:0;}
   o.c=Math.sqrt(Math.max(0,1-o.a*o.a-o.b*o.b));o.mu=cls==='bond'?.045:.085;return o;}
-var BASE={};RAW.concat(RAW2).forEach(function(r){BASE[r[1]]=r[3];});
+var BASE={};RAW.concat(RAW2,RAW3).forEach(function(r){BASE[r[1]]=r[3];});
 // Price path of an extra investment from the start of the game up to the start of quarter q.
 export function extraHistory(seed, q, o, p0, v){
   var path=[p0],last=Object.assign({},BASE),ex={};ex[o.sym]=o;last[o.sym]=p0;
@@ -198,7 +206,7 @@ export function simQuarter(seed, q, last, ex, v){
   rng = mulberry32((seed ^ Math.imul(q + 1, 0x9E3779B1)) >>> 0);
   var evs = makeEvents(v), SK = Object.keys(SECKEY).map(function(k){return SECKEY[k];}), cur = {}, paths = {};
   LIST.forEach(function(o){cur[o.sym] = last[o.sym]; paths[o.sym] = [];});
-  var exm = Object.assign({}, v >= 2 ? A2 : {}, ex || {}), XL = Object.keys(exm).sort().map(function(k){return exm[k];}), xr = {};
+  var exm = Object.assign({}, v >= 2 ? A2 : {}, v >= 3 ? A3 : {}, ex || {}), XL = Object.keys(exm).sort().map(function(k){return exm[k];}), xr = {};
   XL.forEach(function(o){cur[o.sym] = last[o.sym]; paths[o.sym] = []; xr[o.sym] = mulberry32((hashStr(o.sym) ^ seed ^ Math.imul(q + 7, 0x85EBCA6B)) >>> 0);});
   for (var i = 1; i <= QD; i++){
     var zm = gauss(), zr = gauss(), zs = {}; SK.forEach(function(k){zs[k] = gauss();});
@@ -225,7 +233,7 @@ export function applyTrades(state, trades, prices){
   if (!Array.isArray(trades) || trades.length > 500) throw new Error('Too many trades');
   trades.forEach(function(t){
     var s = t && t.s, n = t && t.n, p = prices[s];
-    if (!(A[s] || A2[s] || ex[s]) || !(p > 0) || !Number.isInteger(n) || n <= 0 || n > 1e8 || (t.side !== 'buy' && t.side !== 'sell')) throw new Error('Invalid trade');
+    if (!(A[s] || A2[s] || (A3[s] && state.v >= 3) || ex[s]) || !(p > 0) || !Number.isInteger(n) || n <= 0 || n > 1e8 || (t.side !== 'buy' && t.side !== 'sell')) throw new Error('Invalid trade');
     var have = state.hold[s] || 0;
     if (t.side === 'buy'){ if (n*p > state.cash + 1e-9) throw new Error('Not enough cash for ' + s); state.hold[s] = have + n; state.cash = Math.round((state.cash - n*p)*100)/100; }
     else { if (n > have) throw new Error('Not enough shares of ' + s); state.hold[s] = have - n; if (!state.hold[s]) delete state.hold[s]; state.cash = Math.round((state.cash + n*p)*100)/100; }
