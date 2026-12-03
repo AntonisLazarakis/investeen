@@ -31,13 +31,14 @@ const withPinned = (m, list) => {
 };
 
 // Months that carry over the previous month's scores (the owner's choice). Each email keeps its best score.
-const CARRY = { '2026-11': '2026-10' };
+// A carried month brings its own carried scores too (December includes November, which includes October).
+const CARRY = { '2026-11': '2026-10', '2026-12': '2026-11' };
 async function fullBoard(boards, m, entries) {
   const list = withPinned(m, entries);
   const from = CARRY[m];
   if (from) {
     const old = (await boards.get(from, { type: 'json' })) || { entries: [] };
-    for (const e of withPinned(from, old.entries)) {
+    for (const e of await fullBoard(boards, from, old.entries)) {
       const i = list.findIndex((x) => x.email === e.email);
       if (i < 0) list.push(e); else if (e.ret > list[i].ret) list[i] = e;
     }
@@ -56,7 +57,7 @@ export default async (req) => {
     const cur = (await boards.get(month, { type: 'json' })) || { entries: [] };
     const pm = prevMonth(month);
     const prev = (await boards.get(pm, { type: 'json' })) || { entries: [] };
-    const all = await fullBoard(boards, month, cur.entries), pall = withPinned(pm, prev.entries);
+    const all = await fullBoard(boards, month, cur.entries), pall = await fullBoard(boards, pm, prev.entries);
     return json({ month, entries: pub(all, 50), players: all.length, prev: { month: pm, top: pub(pall, 3) } }, 200, 'public, max-age=0, must-revalidate');
   }
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
